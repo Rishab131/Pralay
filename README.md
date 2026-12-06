@@ -1,1 +1,83 @@
 # Pralay
+
+**Trust-aware memory layer for multi-model AI assistants.**
+
+Pralay is a structured, graph-based persistent memory system for LLM-powered conversational agents. It solves the problem of LLMs losing context across long conversations by maintaining an entity-fact knowledge graph with authority-gated trust, idempotent crash-safe extraction, and token-budgeted context assembly.
+
+## Try the offline demo
+
+Pralay is an experimental Python 3.10+ project. From the repository root, run:
+
+```sh
+python -m pip install .
+python examples/two_sessions.py
+```
+
+The demo runs two terminal sessions with a scripted model and a temporary SQLite database. In the first, the assistant guesses Redis and the user says they use SQLite. In the second, the demo checks the context sent to the model and prints the saved evidence:
+
+```text
+inferred | assistant | You use Redis
+active | user | I use SQLite.
+```
+
+The model checks are reproducible offline. Live chat sends selected conversation context to OpenRouter. Local memory defaults to `~/.chatbot_data_v2`; set `CHATBOT_DATA_DIR` to choose another directory.
+
+## Key Features
+
+- **Trust/Authority-Gated Memory** — not all knowledge is equal. Source authority (user-stated → deterministic → LLM-inferred) determines what becomes permanent. Assistant guesses have lower authority. The extractor checks quoted evidence against the original message. A real quote can still be misinterpreted.
+- **Dual Extraction Pipeline** — free deterministic extraction first, importance-gated LLM calls second. Budget-aware by design.
+- **Idempotent, Crash-Safe Writes** — SHA-256 fingerprinted evidence, per-message checkpoints, and replay-safe extraction ensure no data corruption on failure.
+- **Token-Budgeted Context Assembly** — relevance-ranked, priority-weighted context compilation that defers rather than fails when budget is tight.
+- **Entity-Fact Knowledge Graph** — multi-stage entity resolution, predicate semantics, temporal validity, and structured category ontology.
+- **Multi-Model Routing** — per-task model selection via OpenRouter with per-provider usage tracking.
+
+## Quick Start
+
+```bash
+export OPENROUTER_API_KEY=sk-or-...
+pip install -e .
+pip install sentence-transformers  # optional, for embedding-based entity resolution
+python -m pralay.main
+```
+
+## Running Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Project Structure
+
+```
+pralay/
+├── pralay/              # Source package
+│   ├── config/          # Settings, model config, authority levels
+│   ├── context/         # Budget-capped, relevance-ranked context assembly
+│   ├── extraction/      # Dual pipeline: deterministic + LLM-based
+│   ├── memory/          # SQLite source of truth — entities, facts, trust
+│   ├── models/          # OpenRouter provider, task routing, usage tracking
+│   ├── routing/         # Category and task classification
+│   ├── sessions/        # State machines, checkpoints, transcripts
+│   ├── media/           # File vault
+│   └── main.py          # Entrypoint
+├── tests/               # Unit tests (regression tests for storage, extraction, trust, and recovery)
+├── benchmarks/          # Evaluation benchmarks (planned)
+├── docs/                # Changelogs and documentation
+└── pyproject.toml       # Package configuration
+```
+
+## Version History
+
+| Version | Focus |
+|---------|-------|
+| V2.3 | Checkpoint-derived pending work, assistant-only gaps, failed-batch handling |
+| V2.2 | Idempotent extraction, memory trust/authority system |
+| V2.1 | Hot/cold storage, read/write graph split, conditional LLM extraction |
+| V2.0 | Structured memory, entity graphs, predicate semantics |
+| V1.0 | Basic terminal chatbot with simple memory |
+
+See `docs/CHANGELOG_V2.1.md` and `docs/CHANGELOG_V2.2.md` for detailed diffs.
+
+## License
+
+MIT
