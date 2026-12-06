@@ -2,7 +2,9 @@
 
 **Trust-aware memory layer for multi-model AI assistants.**
 
-Pralay is a structured, graph-based persistent memory system for LLM-powered conversational agents. It solves the problem of LLMs losing context across long conversations by maintaining an entity-fact knowledge graph with authority-gated trust, idempotent crash-safe extraction, and token-budgeted context assembly.
+> **Very early development.** Pralay is an experimental prototype for learning and testing ideas. It isn’t ready for production, dependable day-to-day use, or any workflow that needs reliable memory. Passing the offline demo does not establish reliability with live models.
+
+Pralay explores persistent memory for LLM-powered conversational agents. It uses an entity-fact knowledge graph, source-based trust, replay-aware extraction, and token-budgeted context assembly.
 
 ## Try the offline demo
 
@@ -26,7 +28,7 @@ The model checks are reproducible offline. Live chat sends selected conversation
 
 - **Trust/Authority-Gated Memory** — not all knowledge is equal. Source authority (user-stated → deterministic → LLM-inferred) determines what becomes permanent. Assistant guesses have lower authority. The extractor checks quoted evidence against the original message. A real quote can still be misinterpreted.
 - **Dual Extraction Pipeline** — free deterministic extraction first, importance-gated LLM calls second. Budget-aware by design.
-- **Idempotent, Crash-Safe Writes** — SHA-256 fingerprinted evidence, per-message checkpoints, and replay-safe extraction ensure no data corruption on failure.
+- **Replay-Aware Writes** — SHA-256 fingerprints and per-message checkpoints are designed to reduce duplicate writes and support recovery after interrupted extraction.
 - **Token-Budgeted Context Assembly** — relevance-ranked, priority-weighted context compilation that defers rather than fails when budget is tight.
 - **Entity-Fact Knowledge Graph** — multi-stage entity resolution, predicate semantics, temporal validity, and structured category ontology.
 - **Multi-Model Routing** — per-task model selection via OpenRouter with per-provider usage tracking.
