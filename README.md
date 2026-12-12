@@ -22,7 +22,7 @@ inferred | assistant | You use Redis
 active | user | I use SQLite.
 ```
 
-The model checks are reproducible offline. Live chat sends selected conversation context to OpenRouter. Local memory defaults to `~/.chatbot_data_v2`; set `CHATBOT_DATA_DIR` to choose another directory.
+The model checks are reproducible offline. Live chat sends selected conversation context to the configured endpoint (OpenRouter by default). Local memory defaults to `~/.chatbot_data_v2`; set `CHATBOT_DATA_DIR` to choose another directory.
 
 ## Key Features
 
@@ -41,6 +41,24 @@ pip install -e .
 pip install sentence-transformers  # optional, for embedding-based entity resolution
 python -m pralay.main
 ```
+
+### Use an OpenAI-compatible endpoint
+
+Set the API base URL and the model ID exposed by your server. For example, in PowerShell:
+
+```powershell
+$env:PRALAY_BASE_URL = "http://localhost:8000/v1"
+$env:PRALAY_MODEL = "your-served-model-id"
+python -m pralay.main
+```
+
+For an authenticated endpoint, supply its own bearer token through `PRALAY_API_KEY`.
+A local server with authentication disabled can leave that variable unset.
+Pralay appends `/chat/completions` to the base URL. Chat and background memory
+extraction both use this endpoint and model. The model must return text replies
+and follow the JSON extraction prompt. The existing background request budget
+still applies. Clear all three `PRALAY_*` variables listed above to restore the
+default OpenRouter routing.
 
 ## Running Tests
 
