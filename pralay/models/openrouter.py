@@ -10,24 +10,19 @@ class OpenRouterError(Exception):
     pass
 
 
-class OpenRouterProvider(BaseModelProvider):
-    def __init__(self, api_key: str = OPENROUTER_API_KEY):
-        if not api_key:
-            raise OpenRouterError(
-                "No OPENROUTER_API_KEY set. Export it in your shell env before running."
-            )
+class ChatCompletionsProvider(BaseModelProvider):
+    def __init__(self, base_url: str, api_key: str = ""):
+        self.base_url = base_url.rstrip("/")
         self.api_key = api_key
+        self.headers = {"Content-Type": "application/json"}
+        if api_key:
+            self.headers["Authorization"] = f"Bearer {api_key}"
 
     def _post(self, payload: dict) -> dict:
         req = urllib.request.Request(
-            url=f"{OPENROUTER_BASE_URL}/chat/completions",
+            url=f"{self.base_url}/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://local.chatbot",
-                "X-Title": "personal-terminal-chatbot-v2",
-            },
+            headers=self.headers,
             method="POST",
         )
         try:
@@ -35,9 +30,9 @@ class OpenRouterProvider(BaseModelProvider):
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
-            raise OpenRouterError(f"HTTP {e.code} from OpenRouter: {body}") from e
+            raise OpenRouterError(f"HTTP {e.code} from model endpoint: {body}") from e
         except urllib.error.URLError as e:
-            raise OpenRouterError(f"Network error reaching OpenRouter: {e}") from e
+            raise OpenRouterError(f"Network error reaching model endpoint: {e}") from e
 
     def complete(self, model: str, messages: list[dict], **kwargs) -> ChatResult:
         payload = {"model": model, "messages": messages, **kwargs}
@@ -73,3 +68,11 @@ class OpenRouterProvider(BaseModelProvider):
                 on_attempt(model_id, attempt_number, True, None, result)
             return result
         raise OpenRouterError(f"All models in fallback list failed. Last error: {last_err}")
+
+
+class OpenRouterProvider(ChatCompletionsProvider):
+    def __init__(self, api_key: str = OPENROUTER_API_KEY):
+        if not api_key:
+            raise OpenRouterError("Set OPENROUTER_API_KEY before running live chat.")
+        super().__init__(OPENROUTER_BASE_URL, api_key)
+        self.headers.update({"HTTP-Referer": "https://local.chatbot", "X-Title": "personal-terminal-chatbot-v2"})

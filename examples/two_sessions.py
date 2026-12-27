@@ -53,5 +53,6 @@ def run():
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as path, patch.dict(os.environ, CHATBOT_DATA_DIR=path, OPENROUTER_API_KEY="demo"):
+    with TemporaryDirectory() as path, patch.dict(os.environ, CHATBOT_DATA_DIR=path, OPENROUTER_API_KEY="demo",
+                                                  PRALAY_BASE_URL="", PRALAY_MODEL="", PRALAY_API_KEY=""):
         run()
